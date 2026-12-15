@@ -3,15 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anger Meter</title>
+  <title>Set Anger Level</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       min-height: 100vh;
@@ -21,37 +17,25 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 1.25rem 1rem;
-    }
-
-    /* Compact when embedded */
-    body.embed {
-      padding: 0.75rem 0.5rem;
-      min-height: auto;
+      padding: 2rem 1.25rem;
     }
 
     h1 {
-      font-size: 1.15rem;
-      font-weight: 600;
-      margin-bottom: 1.4rem;
-      letter-spacing: -0.02em;
-      opacity: 0.85;
+      font-size: 1.5rem;
+      margin-bottom: 0.3rem;
     }
 
-    body.embed h1 {
-      display: none; /* hide title when embedded */
+    .subtitle {
+      opacity: 0.55;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
     }
 
     .gauge-container {
       position: relative;
       width: 220px;
       height: 220px;
-    }
-
-    body.embed .gauge-container {
-      width: 200px;
-      height: 200px;
+      margin-bottom: 1.8rem;
     }
 
     svg {
@@ -70,97 +54,162 @@
       fill: none;
       stroke-width: 16;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1),
-                  stroke 0.6s ease;
+      transition: stroke 0.25s ease;
     }
 
     .center {
       position: absolute;
       inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
       pointer-events: none;
     }
 
     .level-number {
-      font-size: 3.1rem;
+      font-size: 3rem;
       font-weight: 700;
-      line-height: 1;
-      letter-spacing: -0.03em;
     }
 
-    body.embed .level-number {
-      font-size: 2.8rem;
+    .controls {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.3rem;
     }
 
-    .level-label {
-      margin-top: 0.3rem;
-      font-size: 0.95rem;
-      font-weight: 500;
-      opacity: 0.85;
-      max-width: 140px;
-      line-height: 1.25;
+    label {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin-bottom: 0.35rem;
+      display: block;
     }
 
-    .info {
-      margin-top: 1.6rem;
-      text-align: center;
-      max-width: 280px;
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 14px;
+      border-radius: 99px;
+      background: linear-gradient(to right, #22c55e, #eab308, #f97316, #ef4444);
+      outline: none;
     }
 
-    body.embed .info {
-      margin-top: 1.1rem;
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+      cursor: grab;
+      border: 3px solid #111;
     }
 
-    .note {
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: #1c1c24;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: white;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    button {
+      margin-top: 0.4rem;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 0.9rem;
+      border-radius: 12px;
       font-size: 1.05rem;
-      line-height: 1.4;
-      opacity: 0.9;
-      margin-bottom: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    body.embed .note {
-      font-size: 0.95rem;
+    button:hover {
+      background: #2563eb;
     }
 
-    .updated {
-      font-size: 0.82rem;
+    .json-box {
+      margin-top: 1.2rem;
+      background: #1a1a22;
+      border-radius: 12px;
+      padding: 1rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .hint {
+      margin-top: 1.2rem;
+      font-size: 0.85rem;
       opacity: 0.5;
+      text-align: center;
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <h1>Current Anger Level</h1>
+  <h1>Set Anger Level</h1>
+  <p class="subtitle">Drag the slider, then copy the JSON</p>
 
   <div class="gauge-container">
     <svg viewBox="0 0 100 100">
       <circle class="track" cx="50" cy="50" r="42" />
-      <circle class="progress" cx="50" cy="50" r="42"
-              stroke-dasharray="264"
-              stroke-dashoffset="264" />
+      <circle class="progress" id="previewProgress" cx="50" cy="50" r="42"
+              stroke-dasharray="264" stroke-dashoffset="264" />
     </svg>
-
     <div class="center">
-      <div class="level-number" id="levelNum">–</div>
-      <div class="level-label" id="levelLabel">Loading…</div>
+      <div class="level-number" id="previewNum">35</div>
     </div>
   </div>
 
-  <div class="info">
-    <div class="note" id="note"></div>
-    <div class="updated" id="updated"></div>
+  <div class="controls">
+    <div>
+      <label>Anger level (0–100)</label>
+      <input type="range" id="slider" min="0" max="100" value="35" />
+    </div>
+
+    <div>
+      <label>Short label</label>
+      <input type="text" id="label" value="Mildly irritated" placeholder="e.g. Seething" />
+    </div>
+
+    <div>
+      <label>Optional note</label>
+      <textarea id="note" placeholder="Why are you angry today?">Someone used the last of the coffee</textarea>
+    </div>
+
+    <button id="copyBtn">Copy JSON to clipboard</button>
+
+    <div class="json-box" id="jsonBox"></div>
+
+    <p class="hint">
+      After copying → go to your repo → edit <code>anger.json</code> → paste → commit.<br>
+      The public page will update within a minute.
+    </p>
   </div>
 
   <script>
-    // Detect if we're being embedded
-    if (window.location.search.includes('embed') || window !== window.top) {
-      document.body.classList.add('embed');
-    }
+    const slider = document.getElementById('slider');
+    const previewProgress = document.getElementById('previewProgress');
+    const previewNum = document.getElementById('previewNum');
+    const labelInput = document.getElementById('label');
+    const noteInput = document.getElementById('note');
+    const jsonBox = document.getElementById('jsonBox');
+    const copyBtn = document.getElementById('copyBtn');
 
-    const GIST_OR_JSON_URL = './anger.json'; // ← change this if needed
+    const circumference = 2 * Math.PI * 42;
 
     function getColor(level) {
       if (level <= 40) {
@@ -175,42 +224,39 @@
       }
     }
 
-    function formatDate(iso) {
-      const d = new Date(iso);
-      return d.toLocaleDateString(undefined, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+    function updatePreview() {
+      const level = +slider.value;
+      previewNum.textContent = level;
+      previewProgress.style.stroke = getColor(level);
+      previewProgress.style.strokeDashoffset = circumference - (level / 100) * circumference;
     }
 
-    async function load() {
+    function generateJSON() {
+      const data = {
+        level: +slider.value,
+        label: labelInput.value.trim() || "Angry",
+        note: noteInput.value.trim(),
+        updated: new Date().toISOString()
+      };
+      return JSON.stringify(data, null, 2);
+    }
+
+    slider.addEventListener('input', updatePreview);
+    updatePreview();
+
+    copyBtn.addEventListener('click', async () => {
+      const json = generateJSON();
+      jsonBox.style.display = 'block';
+      jsonBox.textContent = json;
+
       try {
-        const res = await fetch(GIST_OR_JSON_URL + '?t=' + Date.now());
-        const data = await res.json();
-
-        const level = Math.max(0, Math.min(100, data.level || 0));
-        const circumference = 2 * Math.PI * 42;
-
-        const progress = document.querySelector('.progress');
-        progress.style.stroke = getColor(level);
-        progress.style.strokeDashoffset = circumference - (level / 100) * circumference;
-
-        document.getElementById('levelNum').textContent = Math.round(level);
-        document.getElementById('levelLabel').textContent = data.label || '';
-        document.getElementById('note').textContent = data.note || '';
-        document.getElementById('updated').textContent = data.updated
-          ? 'Updated ' + formatDate(data.updated)
-          : '';
-      } catch (err) {
-        document.getElementById('levelLabel').textContent = 'Could not load';
-        console.error(err);
+        await navigator.clipboard.writeText(json);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy JSON to clipboard', 2000);
+      } catch {
+        copyBtn.textContent = 'Select & copy the JSON below';
       }
-    }
-
-    load();
+    });
   </script>
 </body>
 </html>
