@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Joane Anger Meter</title>
+  <title>Anger Meter</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* --g is the gauge size. Everything else is a fraction of it, so the
+       whole meter scales to fit the window (or the iframe) it is shown in. */
+    :root { --g: clamp(80px, min(72vw, 56vh), 420px); }
+
+    html { height: 100%; background: #0f0f13; }
 
     body {
-      min-height: 100vh;
+      min-height: 100%;
       background: #0f0f13;
       color: #f1f1f1;
       font-family: 'Outfit', system-ui, sans-serif;
@@ -22,49 +24,30 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1.25rem 1rem;
-    }
-
-    /* Compact when embedded */
-    body.embed {
-      padding: 0.75rem 0.5rem;
-      min-height: auto;
+      padding: 2vh 4vw;
     }
 
     h1 {
-      font-size: 1.15rem;
+      font-size: max(12px, calc(var(--g) * 0.085));
       font-weight: 600;
-      margin-bottom: 1.4rem;
+      margin-bottom: calc(var(--g) * 0.09);
       letter-spacing: -0.02em;
       opacity: 0.85;
+      text-align: center;
     }
 
-    body.embed h1 {
-      display: none; /* hide title when embedded */
-    }
+    body.embed h1 { display: none; }
 
     .gauge-container {
       position: relative;
-      width: 220px;
-      height: 220px;
+      width: var(--g);
+      height: var(--g);
+      flex-shrink: 0;
     }
 
-    body.embed .gauge-container {
-      width: 200px;
-      height: 200px;
-    }
+    svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
 
-    svg {
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-    }
-
-    .track {
-      fill: none;
-      stroke: #2a2a32;
-      stroke-width: 16;
-    }
+    .track { fill: none; stroke: #2a2a32; stroke-width: 16; }
 
     .progress {
       fill: none;
@@ -86,49 +69,37 @@
     }
 
     .level-number {
-      font-size: 3.1rem;
+      font-size: calc(var(--g) * 0.225);
       font-weight: 700;
       line-height: 1;
       letter-spacing: -0.03em;
     }
 
-    body.embed .level-number {
-      font-size: 2.8rem;
-    }
-
     .level-label {
-      margin-top: 0.3rem;
-      font-size: 0.95rem;
-      font-weight: 500;
+      margin-top: 0.3em;
+      font-size: calc(var(--g) * 0.07);
+      font-weight: 600;
       opacity: 0.85;
-      max-width: 140px;
+      max-width: 58%;
       line-height: 1.25;
     }
 
     .info {
-      margin-top: 1.6rem;
+      margin-top: calc(var(--g) * 0.09);
       text-align: center;
-      max-width: 280px;
-    }
-
-    body.embed .info {
-      margin-top: 1.1rem;
+      max-width: min(90vw, 480px);
     }
 
     .note {
-      font-size: 1.05rem;
-      line-height: 1.4;
+      font-size: max(12px, calc(var(--g) * 0.075));
+      line-height: 1.35;
       opacity: 0.9;
-      margin-bottom: 0.7rem;
-    }
-
-    body.embed .note {
-      font-size: 0.95rem;
+      margin-bottom: 0.4em;
     }
 
     .updated {
-      font-size: 0.82rem;
-      opacity: 0.5;
+      font-size: max(10px, calc(var(--g) * 0.055));
+      opacity: 0.6;
     }
   </style>
 </head>
@@ -160,7 +131,8 @@
       document.body.classList.add('embed');
     }
 
-    const GIST_OR_JSON_URL = './anger.json'; // ← change this if needed
+    // More reliable way to find anger.json
+    const jsonUrl = new URL('anger.json', window.location.href).href;
 
     function getColor(level) {
       if (level <= 40) {
@@ -188,7 +160,9 @@
 
     async function load() {
       try {
-        const res = await fetch(GIST_OR_JSON_URL + '?t=' + Date.now());
+        const res = await fetch(jsonUrl + '?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
         const data = await res.json();
 
         const level = Math.max(0, Math.min(100, data.level || 0));
