@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joane Anger Meter</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0f0f13;
+      color: #f1f1f1;
+      font-family: 'Outfit', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem 1rem;
+    }
+
+    /* Compact when embedded */
+    body.embed {
+      padding: 0.75rem 0.5rem;
+      min-height: auto;
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 1.4rem;
+      letter-spacing: -0.02em;
+      opacity: 0.85;
+    }
+
+    body.embed h1 {
+      display: none; /* hide title when embedded */
+    }
+
+    .gauge-container {
+      position: relative;
+      width: 220px;
+      height: 220px;
+    }
+
+    body.embed .gauge-container {
+      width: 200px;
+      height: 200px;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .track {
+      fill: none;
+      stroke: #2a2a32;
+      stroke-width: 16;
+    }
+
+    .progress {
+      fill: none;
+      stroke-width: 16;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+                  stroke 0.6s ease;
+    }
+
+    .center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .level-number {
+      font-size: 3.1rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    body.embed .level-number {
+      font-size: 2.8rem;
+    }
+
+    .level-label {
+      margin-top: 0.3rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      opacity: 0.85;
+      max-width: 140px;
+      line-height: 1.25;
+    }
+
+    .info {
+      margin-top: 1.6rem;
+      text-align: center;
+      max-width: 280px;
+    }
+
+    body.embed .info {
+      margin-top: 1.1rem;
+    }
+
+    .note {
+      font-size: 1.05rem;
+      line-height: 1.4;
+      opacity: 0.9;
+      margin-bottom: 0.7rem;
+    }
+
+    body.embed .note {
+      font-size: 0.95rem;
+    }
+
+    .updated {
+      font-size: 0.82rem;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <h1>Current Anger Level</h1>
+
+  <div class="gauge-container">
+    <svg viewBox="0 0 100 100">
+      <circle class="track" cx="50" cy="50" r="42" />
+      <circle class="progress" cx="50" cy="50" r="42"
+              stroke-dasharray="264"
+              stroke-dashoffset="264" />
+    </svg>
+
+    <div class="center">
+      <div class="level-number" id="levelNum">–</div>
+      <div class="level-label" id="levelLabel">Loading…</div>
+    </div>
+  </div>
+
+  <div class="info">
+    <div class="note" id="note"></div>
+    <div class="updated" id="updated"></div>
+  </div>
+
+  <script>
+    // Detect if we're being embedded
+    if (window.location.search.includes('embed') || window !== window.top) {
+      document.body.classList.add('embed');
+    }
+
+    const GIST_OR_JSON_URL = './anger.json'; // ← change this if needed
+
+    function getColor(level) {
+      if (level <= 40) {
+        const t = level / 40;
+        return `hsl(${120 - t * 60}, 85%, 50%)`;
+      } else if (level <= 70) {
+        const t = (level - 40) / 30;
+        return `hsl(${60 - t * 30}, 90%, 50%)`;
+      } else {
+        const t = (level - 70) / 30;
+        return `hsl(${30 - t * 30}, 90%, 52%)`;
+      }
+    }
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    async function load() {
+      try {
+        const res = await fetch(GIST_OR_JSON_URL + '?t=' + Date.now());
+        const data = await res.json();
+
+        const level = Math.max(0, Math.min(100, data.level || 0));
+        const circumference = 2 * Math.PI * 42;
+
+        const progress = document.querySelector('.progress');
+        progress.style.stroke = getColor(level);
+        progress.style.strokeDashoffset = circumference - (level / 100) * circumference;
+
+        document.getElementById('levelNum').textContent = Math.round(level);
+        document.getElementById('levelLabel').textContent = data.label || '';
+        document.getElementById('note').textContent = data.note || '';
+        document.getElementById('updated').textContent = data.updated
+          ? 'Updated ' + formatDate(data.updated)
+          : '';
+      } catch (err) {
+        document.getElementById('levelLabel').textContent = 'Could not load';
+        console.error(err);
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
