@@ -3,260 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
   <title>Set Anger Level</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      background: #0f0f13;
-      color: #f1f1f1;
-      font-family: 'Outfit', system-ui, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2rem 1.25rem;
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      margin-bottom: 0.3rem;
-    }
-
-    .subtitle {
-      opacity: 0.55;
-      margin-bottom: 2rem;
-      font-size: 0.95rem;
-    }
-
-    .gauge-container {
-      position: relative;
-      width: 220px;
-      height: 220px;
-      margin-bottom: 1.8rem;
-    }
-
-    svg {
-      width: 100%;
-      height: 100%;
-      transform: rotate(-90deg);
-    }
-
-    .track {
-      fill: none;
-      stroke: #2a2a32;
-      stroke-width: 16;
-    }
-
-    .progress {
-      fill: none;
-      stroke-width: 16;
-      stroke-linecap: round;
-      transition: stroke 0.25s ease;
-    }
-
-    .center {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .level-number {
-      font-size: 3rem;
-      font-weight: 700;
-    }
-
-    .controls {
-      width: 100%;
-      max-width: 360px;
-      display: flex;
-      flex-direction: column;
-      gap: 1.3rem;
-    }
-
-    label {
-      font-size: 0.9rem;
-      opacity: 0.7;
-      margin-bottom: 0.35rem;
-      display: block;
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 14px;
-      border-radius: 99px;
-      background: linear-gradient(to right, #22c55e, #eab308, #f97316, #ef4444);
-      outline: none;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: white;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
-      cursor: grab;
-      border: 3px solid #111;
-    }
-
-    input[type="text"],
-    textarea {
-      width: 100%;
-      background: #1c1c24;
-      border: 1px solid #333;
-      border-radius: 10px;
-      padding: 0.75rem 1rem;
-      color: white;
-      font-family: inherit;
-      font-size: 1rem;
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 70px;
-    }
-
-    button {
-      margin-top: 0.4rem;
-      background: #3b82f6;
-      color: white;
-      border: none;
-      padding: 0.9rem;
-      border-radius: 12px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #2563eb;
-    }
-
-    .json-box {
-      margin-top: 1.2rem;
-      background: #1a1a22;
-      border-radius: 12px;
-      padding: 1rem;
-      font-family: ui-monospace, monospace;
-      font-size: 0.85rem;
-      white-space: pre-wrap;
-      display: none;
-    }
-
-    .hint {
-      margin-top: 1.2rem;
-      font-size: 0.85rem;
-      opacity: 0.5;
-      text-align: center;
-      line-height: 1.45;
-    }
+    [hidden] { display: none !important; }
+    html { background: #0f0f13; color-scheme: dark; }
+    body { min-height: 100dvh; color: #f1f1f1; font: 400 16px/1.45 'Outfit', system-ui, sans-serif; display: flex; align-items: center; justify-content: center; padding: 24px 18px; }
+    main { width: 100%; max-width: 400px; }
+    h1 { font-size: 1.4rem; font-weight: 600; text-align: center; letter-spacing: -0.02em; margin-bottom: 20px; }
+    .gauge { position: relative; width: 200px; height: 200px; margin: 0 auto 14px; }
+    svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+    .track, .progress { fill: none; stroke-width: 16; }
+    .track { stroke: #2a2a32; }
+    .progress { stroke-linecap: round; }
+    .gauge output { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.9rem; font-weight: 700; }
+    label { display: block; font-weight: 600; margin: 18px 0 7px; }
+    input[type=range] { width: 100%; height: 44px; accent-color: #f1f1f1; display: block; }
+    input:not([type=range]), textarea { width: 100%; font: inherit; color: inherit; background: #1b1b21; border: 1px solid #3a3a45; border-radius: 12px; padding: 12px 14px; }
+    textarea { min-height: 84px; resize: vertical; display: block; }
+    :focus-visible { outline: 2px solid #f1f1f1; outline-offset: 2px; }
+    .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    button { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 16px; border-radius: 12px; border: 1px solid #3a3a45; background: #1b1b21; color: #f1f1f1; cursor: pointer; width: 100%; }
+    button.main { background: #f1f1f1; color: #0f0f13; border-color: #f1f1f1; margin-top: 20px; }
+    button.text { border: 0; background: none; color: #b4b4c0; width: auto; min-height: 44px; }
+    button:disabled { opacity: 0.55; cursor: default; }
+    .msg { min-height: 1.5em; margin-top: 12px; text-align: center; overflow-wrap: anywhere; }
+    .msg.bad { color: #ff8d8d; }
+    .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .foot a { color: #b4b4c0; }
+    .or { text-align: center; color: #b4b4c0; margin-top: 16px; }
   </style>
 </head>
 <body>
+<main>
   <h1>Set Anger Level</h1>
-  <p class="subtitle">Drag the slider, then copy the JSON</p>
 
-  <div class="gauge-container">
-    <svg viewBox="0 0 100 100">
-      <circle class="track" cx="50" cy="50" r="42" />
-      <circle class="progress" id="previewProgress" cx="50" cy="50" r="42"
-              stroke-dasharray="264" stroke-dashoffset="264" />
-    </svg>
-    <div class="center">
-      <div class="level-number" id="previewNum">35</div>
+  <form id="signin" hidden>
+    <button type="button" class="main" id="google">Continue with Google</button>
+    <p class="or">or use your tattoo tracker password</p>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+    <button style="margin-top:20px">Sign in</button>
+  </form>
+
+  <form id="setter" hidden>
+    <div class="gauge">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42" /><circle class="progress" id="ring" cx="50" cy="50" r="42" stroke-dasharray="263.9" /></svg>
+      <output id="num" for="level"></output>
     </div>
-  </div>
+    <input type="range" id="level" min="0" max="100" step="1" aria-label="Anger level, 0 to 100">
+    <div class="quick" id="quick"></div>
+    <label for="label">Short label</label><input id="label" maxlength="60" placeholder="Mildly irritated">
+    <label for="note">Note (optional)</label><textarea id="note" maxlength="300" placeholder="Why are you angry today?"></textarea>
+    <button class="main" id="save">Update the meter</button>
+  </form>
 
-  <div class="controls">
-    <div>
-      <label>Anger level (0–100)</label>
-      <input type="range" id="slider" min="0" max="100" value="35" />
-    </div>
+  <p class="msg" id="msg" role="status">Opening…</p>
+  <div class="foot" id="foot" hidden><a href="./">See the meter</a><button class="text" id="signout">Sign out</button></div>
+</main>
 
-    <div>
-      <label>Short label</label>
-      <input type="text" id="label" value="Mildly irritated" placeholder="e.g. Seething" />
-    </div>
+<script type="module">
+  import { firebaseConfig, SDK } from './config.js';
+  const $ = id => document.getElementById(id);
+  const say = (text, bad) => { $('msg').textContent = text; $('msg').classList.toggle('bad', !!bad); };
+  const PRESETS = [[0, 'Not angry at all'], [30, 'Mildly irritated'], [60, 'Properly annoyed'], [95, 'Furious']];
 
-    <div>
-      <label>Optional note</label>
-      <textarea id="note" placeholder="Why are you angry today?">Someone used the last of the coffee</textarea>
-    </div>
+  function getColor(level) {
+    if (level <= 40) return `hsl(${120 - level / 40 * 60}, 85%, 50%)`;
+    if (level <= 70) return `hsl(${60 - (level - 40) / 30 * 30}, 90%, 50%)`;
+    return `hsl(${30 - (level - 70) / 30 * 30}, 90%, 52%)`;
+  }
+  function draw() {
+    const level = +$('level').value;
+    $('num').textContent = level;
+    $('ring').style.stroke = getColor(level);
+    $('ring').style.strokeDashoffset = 263.9 * (1 - level / 100);
+  }
+  $('level').oninput = () => { draw(); say(''); };
+  $('label').oninput = $('note').oninput = () => say('');
+  for (const [level, label] of PRESETS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label;
+    b.onclick = () => { $('level').value = level; $('label').value = label; draw(); say(''); };
+    $('quick').append(b);
+  }
 
-    <button id="copyBtn">Copy JSON to clipboard</button>
+  const problem = code => ({
+    'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '',
+    'auth/popup-blocked': 'Your browser blocked the Google window. Allow pop-ups for this site and try again.',
+    'auth/unauthorized-domain': `Google sign-in isn't allowed from ${location.hostname} yet. Add it in Firebase under Authentication > Settings > Authorised domains.`,
+    'auth/invalid-credential': "That email and password don't match.",
+    'auth/too-many-requests': 'Too many tries. Wait a few minutes and try again.',
+    'auth/network-request-failed': 'No connection. Check your internet and try again.'
+  })[code] ?? `Couldn't sign in (${code || 'unknown error'}).`;
 
-    <div class="json-box" id="jsonBox"></div>
+  try {
+    const [A, U, F] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(`${SDK}firebase-${m}.js`)));
+    const app = A.initializeApp(firebaseConfig), auth = U.getAuth(app);
+    const meter = F.doc(F.getFirestore(app), 'public', 'anger');
+    const attempt = async fn => { say(''); try { await fn(); } catch (err) { console.error(err); say(problem(err.code), true); } };
 
-    <p class="hint">
-      After copying → go to your repo → edit <code>anger.json</code> → paste → commit.<br>
-      The public page will update within a minute.
-    </p>
-  </div>
-
-  <script>
-    const slider = document.getElementById('slider');
-    const previewProgress = document.getElementById('previewProgress');
-    const previewNum = document.getElementById('previewNum');
-    const labelInput = document.getElementById('label');
-    const noteInput = document.getElementById('note');
-    const jsonBox = document.getElementById('jsonBox');
-    const copyBtn = document.getElementById('copyBtn');
-
-    const circumference = 2 * Math.PI * 42;
-
-    function getColor(level) {
-      if (level <= 40) {
-        const t = level / 40;
-        return `hsl(${120 - t * 60}, 85%, 50%)`;
-      } else if (level <= 70) {
-        const t = (level - 40) / 30;
-        return `hsl(${60 - t * 30}, 90%, 50%)`;
-      } else {
-        const t = (level - 70) / 30;
-        return `hsl(${30 - t * 30}, 90%, 52%)`;
-      }
-    }
-
-    function updatePreview() {
-      const level = +slider.value;
-      previewNum.textContent = level;
-      previewProgress.style.stroke = getColor(level);
-      previewProgress.style.strokeDashoffset = circumference - (level / 100) * circumference;
-    }
-
-    function generateJSON() {
-      const data = {
-        level: +slider.value,
-        label: labelInput.value.trim() || "Angry",
-        note: noteInput.value.trim(),
-        updated: new Date().toISOString()
-      };
-      return JSON.stringify(data, null, 2);
-    }
-
-    slider.addEventListener('input', updatePreview);
-    updatePreview();
-
-    copyBtn.addEventListener('click', async () => {
-      const json = generateJSON();
-      jsonBox.style.display = 'block';
-      jsonBox.textContent = json;
-
-      try {
-        await navigator.clipboard.writeText(json);
-        copyBtn.textContent = 'Copied!';
-        setTimeout(() => copyBtn.textContent = 'Copy JSON to clipboard', 2000);
-      } catch {
-        copyBtn.textContent = 'Select & copy the JSON below';
-      }
+    $('google').onclick = () => attempt(() => {
+      const g = new U.GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' });
+      return U.signInWithPopup(auth, g);
     });
-  </script>
+    $('signin').onsubmit = e => { e.preventDefault(); attempt(async () => { await U.signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value); $('password').value = ''; }); };
+    $('signout').onclick = () => U.signOut(auth);
+
+    U.onAuthStateChanged(auth, async user => {
+      $('signin').hidden = !!user; $('setter').hidden = true; $('foot').hidden = !user;
+      if (!user) return say('');
+      say('Opening…');
+      // start from what the meter says now
+      let now = { level: 0, label: '', note: '' }, trouble = '';
+      try {
+        const snap = await F.getDoc(meter);
+        now = snap.exists() ? snap.data() : await (await fetch('anger.json?t=' + Date.now())).json();
+      } catch (err) { console.error(err); trouble = "Couldn't read the current level, so this starts from 0."; }
+      $('level').value = now.level || 0; $('label').value = now.label || ''; $('note').value = now.note || '';
+      draw(); $('setter').hidden = false; say(trouble, !!trouble);
+    });
+
+    $('setter').onsubmit = async e => {
+      e.preventDefault();
+      $('save').disabled = true; say('Updating…');
+      try {
+        await F.setDoc(meter, { level: +$('level').value, label: $('label').value.trim(), note: $('note').value.trim(), updated: F.serverTimestamp() });
+        say('Updated. The meter has changed for everyone.');
+      } catch (err) {
+        console.error(err);
+        say(err.code === 'permission-denied'
+          ? `This account (${auth.currentUser.email}) isn't allowed to set the meter. Check the rules are published. Its user ID is ${auth.currentUser.uid}`
+          : "That didn't save. Check your connection and try again.", true);
+      }
+      $('save').disabled = false;
+    };
+  } catch (err) { console.error(err); say("Couldn't reach Firebase. Check your connection and reload.", true); }
+</script>
 </body>
 </html>

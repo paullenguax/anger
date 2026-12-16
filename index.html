@@ -125,14 +125,11 @@
     <div class="updated" id="updated"></div>
   </div>
 
-  <script>
+  <script type="module">
     // Detect if we're being embedded
     if (window.location.search.includes('embed') || window !== window.top) {
       document.body.classList.add('embed');
     }
-
-    // More reliable way to find anger.json
-    const jsonUrl = new URL('anger.json', window.location.href).href;
 
     function getColor(level) {
       if (level <= 40) {
@@ -158,33 +155,50 @@
       });
     }
 
-    async function load() {
+    function show(data) {
+      const level = Math.max(0, Math.min(100, data.level || 0));
+      const circumference = 2 * Math.PI * 42;
+
+      const progress = document.querySelector('.progress');
+      progress.style.stroke = getColor(level);
+      progress.style.strokeDashoffset = circumference - (level / 100) * circumference;
+
+      document.getElementById('levelNum').textContent = Math.round(level);
+      document.getElementById('levelLabel').textContent = data.label || '';
+      document.getElementById('note').textContent = data.note || '';
+      document.getElementById('updated').textContent = data.updated
+        ? 'Updated ' + formatDate(data.updated)
+        : '';
+    }
+
+    // Only used until the first save from set.html, or if Firebase can't be read
+    async function loadFile() {
       try {
-        const res = await fetch(jsonUrl + '?t=' + Date.now());
+        const res = await fetch('anger.json?t=' + Date.now());
         if (!res.ok) throw new Error('HTTP ' + res.status);
-
-        const data = await res.json();
-
-        const level = Math.max(0, Math.min(100, data.level || 0));
-        const circumference = 2 * Math.PI * 42;
-
-        const progress = document.querySelector('.progress');
-        progress.style.stroke = getColor(level);
-        progress.style.strokeDashoffset = circumference - (level / 100) * circumference;
-
-        document.getElementById('levelNum').textContent = Math.round(level);
-        document.getElementById('levelLabel').textContent = data.label || '';
-        document.getElementById('note').textContent = data.note || '';
-        document.getElementById('updated').textContent = data.updated
-          ? 'Updated ' + formatDate(data.updated)
-          : '';
+        show(await res.json());
       } catch (err) {
         document.getElementById('levelLabel').textContent = 'Could not load';
         console.error(err);
       }
     }
 
-    load();
+    // Live: the meter moves by itself whenever a new level is saved
+    let shown = false;
+    try {
+      const { firebaseConfig, SDK } = await import('./config.js');
+      const [A, F] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-firestore.js')]);
+      const db = F.getFirestore(A.initializeApp(firebaseConfig));
+      F.onSnapshot(F.doc(db, 'public', 'anger'), snap => {
+        if (!snap.exists()) { if (!snap.metadata.fromCache) loadFile(); return; }
+        const d = snap.data({ serverTimestamps: 'estimate' });
+        shown = true;
+        show({ ...d, updated: d.updated?.toDate() });
+      }, err => { console.error(err); if (!shown) loadFile(); });
+    } catch (err) {
+      console.error(err);
+      loadFile();
+    }
   </script>
 </body>
 </html>
